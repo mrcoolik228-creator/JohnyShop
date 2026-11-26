@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>JohnyShop - Аниме магазин</title>
+    <!-- Подключаем шрифт -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>🌸 ジョニーショップ (JohnyShop)</h1>
+        <div class="user-panel">
+            {% if current_user %}
+                <span>Привет, <strong>{{ current_user }}</strong>!</span>
+
+                <!-- Кнопка для админа -->
+                {% if session.get('is_admin') %}
+                    <a href="/admin" class="btn-login" style="background: #28a745; color: white;">⚙️ Админ-панель</a>
+                {% endif %}
+
+                <a href="/profile" class="btn-login" style="background: rgba(255,255,255,0.2);">👤 Кабинет</a>
+                <a href="/cart" class="btn-login" style="background: #fff; color: #ff6b81;">🛒 Корзина</a>
+                <a href="/logout">Выйти</a>
+            {% else %}
+                <a href="/login">Войти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+            <h2 style="margin: 0;">Наш каталог <span style="font-size: 20px; color: #ff8fa3;">(商品)</span></h2>
+
+            <!-- Панель фильтров -->
+            <form method="GET" action="/" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 15px rgba(255, 143, 163, 0.1);">
+                <div>
+                    <label style="display: block; font-size: 12px; font-weight: 600; color: #7a7a7a; margin-bottom: 5px;">Аниме-тайтл</label>
+                    <select name="anime" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ffe4e8; outline: none; font-family: inherit;">
+                        <option value="">Все тайтлы</option>
+                        {% for a in all_anime %}
+                            <option value="{{ a }}" {% if filter_anime == a %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 12px; font-weight: 600; color: #7a7a7a; margin-bottom: 5px;">Тип</label>
+                    <select name="type" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ffe4e8; outline: none; font-family: inherit;">
+                        <option value="">Все типы</option>
+                        {% for t in all_types %}
+                            <option value="{{ t }}" {% if filter_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 12px; font-weight: 600; color: #7a7a7a; margin-bottom: 5px;">Цена (₽)</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="number" name="min_price" placeholder="от" value="{{ min_price }}" style="width: 70px; padding: 8px; border-radius: 8px; border: 1px solid #ffe4e8; outline: none; font-family: inherit;">
+                        <input type="number" name="max_price" placeholder="до" value="{{ max_price }}" style="width: 70px; padding: 8px; border-radius: 8px; border: 1px solid #ffe4e8; outline: none; font-family: inherit;">
+                    </div>
+                </div>
+
+                <button type="submit" style="padding: 9px 20px; background: #ff8fa3; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;">Найти</button>
+                {% if filter_anime or filter_type or min_price or max_price %}
+                    <a href="/" style="padding: 9px 15px; background: #eee; color: #555; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px;">Сбросить</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="catalog">
+            {% if not products %}
+                <div style="text-align: center; grid-column: 1 / -1; padding: 50px; background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(255, 143, 163, 0.1);">
+                    <h3 style="color: #d84b67; font-size: 22px;">По вашему запросу ничего не найдено 😢</h3>
+                    <p style="color: #7a7a7a; margin-top: 10px;">Попробуйте изменить параметры фильтрации.</p>
+                    <a href="/" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background: #ff8fa3; color: white; text-decoration: none; border-radius: 20px; font-weight: bold;">Сбросить фильтры</a>
+                </div>
+            {% endif %}
+
+            {% for product in products %}
+            <div class="product-card">
+                <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" class="product-image">
+
+                <h3>{{ product.name }}</h3>
+                <hr style="border: 0; border-top: 1px dashed #ffc0cb; margin: 10px 0;">
+                <p><strong>Тайтл:</strong> {{ product.anime }}</p>
+                <p><strong>Тип:</strong> {{ product.type }}</p>
+                <p class="price">{{ product.price }} ₽</p>
+                <p class="stock">В наличии: {{ product.stock }} шт.</p>
+
+                {% if product.in_cart > 0 %}
+                    <!-- Если товар в корзине, показываем счетчик и кнопки +/- -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: #fff0f3; border-radius: 30px; padding: 5px; margin-top: auto; border: 1px solid #ff8fa3;">
+                        <a href="/decrease_cart/{{ product.id }}" style="display: flex; justify-content: center; align-items: center; width: 35px; height: 35px; background: white; border-radius: 50%; color: #ff6b81; font-weight: bold; font-size: 20px; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">−</a>
+                        <span style="font-weight: 800; color: #ff6b81; font-size: 16px;">{{ product.in_cart }}</span>
+                        <a href="/add_to_cart/{{ product.id }}" style="display: flex; justify-content: center; align-items: center; width: 35px; height: 35px; background: #ff8fa3; border-radius: 50%; color: white; font-weight: bold; font-size: 20px; text-decoration: none;">+</a>
+                    </div>
+                {% else %}
+                    <!-- Если товара нет в корзине, показываем обычную кнопку -->
+                    <a href="/add_to_cart/{{ product.id }}" class="btn-add-cart">В корзину</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Виджет техподдержки -->
+    <div id="chat-widget">
+        <button id="chat-toggle">💬 Поддержка</button>
+        <div id="chat-window" style="display: none;">
+            <div class="chat-header">
+                <span>Техподдержка JohnyShop</span>
+                <button id="chat-close" style="background:none; border:none; color:white; cursor:pointer;">✖</button>
+            </div>
+
+            <div class="chat-history">
+                <div style="font-size: 12px; color: #666; margin-bottom: 10px;">Здравствуйте! Напишите ваш вопрос, и мы ответим вам в ближайшее время.</div>
+                {% for msg in chat_messages %}
+                    <div class="chat-bubble {% if msg.sender == 'Админ' %}admin{% else %}user{% endif %}">
+                        <strong>{{ msg.sender }}:</strong> {{ msg.text }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <form method="POST" action="/send_message" class="chat-form">
+                <textarea name="message" placeholder="Ваше сообщение..." required></textarea>
+                <button type="submit">Отправить</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('chat-toggle').addEventListener('click', function() {
+            var win = document.getElementById('chat-window');
+            win.style.display = (win.style.display === 'none') ? 'flex' : 'none';
+        });
+        document.getElementById('chat-close').addEventListener('click', function() {
+            document.getElementById('chat-window').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

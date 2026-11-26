@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина - JohnyShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Ваша корзина 🛒</h1>
+                <div class="user-panel">
+            <a href="/" class="btn-login" style="background: rgba(255,255,255,0.2); color: #d84b67;">← В каталог</a>
+            <span>Привет, <strong>{{ current_user }}</strong>!</span>
+            <a href="/profile" class="btn-login" style="background: rgba(255,255,255,0.2); color: #d84b67;">👤 Кабинет</a>
+            <a href="/logout">Выйти</a>
+        </div>
+    </header>
+
+    <main class="cart-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if cart_items %}
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Цена</th>
+                        <th>Кол-во</th>
+                        <th>Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.price }} ₽</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.total }} ₽</td>
+                        <td><a href="/remove_from_cart/{{ item.id }}" class="btn-remove">Удалить</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <h3>Итого: {{ total_price }} ₽</h3>
+
+                <form method="POST" action="/checkout" class="checkout-form">
+                    <label style="font-weight: 600; margin-bottom: 5px; display: block;">Адрес доставки:</label>
+                    <input type="text" name="address" required placeholder="г. Москва, ул. Пушкина, д. 1">
+                    <button type="submit">Оформить заказ</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <h2>Корзина пуста 😢</h2>
+                <p>Самое время добавить что-нибудь из каталога!</p>
+                <a href="/" class="btn-continue">Перейти в каталог</a>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>
