@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактировать товар - Админ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header style="background-color: #333;">
+        <h1>Редактирование товара ✏️</h1>
+        <div class="user-panel">
+            <a href="/admin/products" class="btn-login" style="background: #fff; color: #333;">← Назад к товарам</a>
+        </div>
+    </header>
+
+    <main class="auth-container" style="max-width: 600px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="auth-form" enctype="multipart/form-data">
+            <!-- Показываем текущую картинку -->
+            <div style="text-align: center; margin-bottom: 15px;">
+                <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="Текущая картинка" style="max-height: 150px; border-radius: 8px;">
+            </div>
+
+            <label>Название:</label>
+            <input type="text" name="name" value="{{ product.name }}" required>
+
+            <label>Тип мерча:</label>
+            <input type="text" name="type" value="{{ product.type }}" required>
+
+            <label>Аниме-тайтл:</label>
+            <input type="text" name="anime" value="{{ product.anime }}" required>
+
+            <label>Цена (₽):</label>
+            <input type="number" step="0.01" name="price" value="{{ product.price }}" required>
+
+            <label>Остаток на складе:</label>
+            <input type="number" name="stock" value="{{ product.stock }}" required>
+
+            <!-- Скрытое поле для текущей картинки (если новую не загрузят) -->
+            <input type="hidden" name="current_image" value="{{ product.image }}">
+
+            <label>Новая картинка (если нужно):</label>
+            <input type="file" name="image" accept="image/*">
+
+            <button type="submit" style="background: #ffc107; color: #333;">Сохранить изменения</button>
+        </form>
+    </main>
+</body>
+</html>

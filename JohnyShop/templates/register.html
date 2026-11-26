@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация - JohnyShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Регистрация в JohnyShop</h1>
+    </header>
+
+    <main class="auth-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/register" class="auth-form">
+            <label>ФИО:</label>
+            <input type="text" name="name" required placeholder="Иванов Иван Иванович">
+
+            <label>Телефон:</label>
+            <input type="text" name="phone" required placeholder="+7 900 000-00-00">
+
+            <label>Email (он же логин):</label>
+            <input type="email" name="email" required placeholder="example@mail.ru">
+
+            <label>Пароль:</label>
+            <input type="password" name="password" required placeholder="Придумайте пароль">
+
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-link">Уже есть аккаунт? <a href="/login">Войти</a></p>
+        <p class="auth-link"><a href="/">← Вернуться в каталог</a></p>
+    </main>
+</body>
+</html>
